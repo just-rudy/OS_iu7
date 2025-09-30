@@ -2,8 +2,8 @@
 #include <math.h>
 #include <unistd.h>
 
-#define OK 0
-#define IOERROR 1
+// #define OK 0
+// #define IOERROR 1
 
 /**
  * Функция для вычисления s(x) с точностью eps
@@ -52,18 +52,18 @@ int main(void)
 {
     double eps, x;
     int rc;
-    printf("PID %d: Введите x(-1<=x<=1): ", getpid());
+    printf("PID %d: Введите x(-1<x<1): ", getpid());
     rc = scanf("%lf", &x);
     if (rc != 1) 
     {
         printf("PID %d: Ошибка: Неправильный ввод.\n", getpid());
-        return IOERROR;
+        return 1;
     }
     
     if (x <= -1 || x >= 1) 
     {
         printf("PID %d: Ошибка: Неправильный ввод.\n", getpid());
-        return IOERROR;
+        return 1;
     }
 
 
@@ -72,18 +72,18 @@ int main(void)
     if (rc != 1) 
     {
         printf("PID %d: Ошибка: Неправльный ввод.\n", getpid());
-        return IOERROR;
+        return 1;
     }
 
     if (eps <= 0 || eps > 1)
     {
         printf("PID %d: Ошибка: Неправльный ввод.\n", getpid());
-        return IOERROR;
+        return 1;
     }
 
 
     double fa = f(x), sa = s(x, eps);
     printf("PID %d: s = %lf  f = %lf ", getpid(), sa, fa);
     printf("PID %d: abs = %lf rel = %lf\n", getpid(), abs_error(sa, fa), eps_error(sa, fa));
-    return OK;
+    return 0;
 }

@@ -2,12 +2,12 @@
 #include <math.h>
 #include <unistd.h>
 
-#define OK 0
-#define IO_ERROR 1
-#define SIZE_ERROR 2
-#define EMPTY_ARRAY_ERROR 3
-#define NO_POS_NUMS_ERROR 4
-#define MAX_SIZE 10
+// #define OK 0
+// #define IO_ERROR 1
+// #define SIZE_ERROR 2
+// #define EMPTY_ARRAY_ERROR 3
+// #define NO_POS_NUMS_ERROR 4
+// #define MAX_SIZE 10
 
 int input(int *array, size_t *array_size);
 int pos_geometric_mean(const int *array, size_t array_size, double *res);
@@ -26,15 +26,15 @@ int input(int *array, size_t *array_size)
     rc = scanf("%zu", array_size);
     if (rc != 1)
     {
-        return IO_ERROR;
+        return 1;
     }
     if (*array_size == 0)
     {
-        return EMPTY_ARRAY_ERROR;
+        return 3;
     }
-    if (*array_size > MAX_SIZE)
+    if (*array_size > 10)
     {
-        return SIZE_ERROR;
+        return 2;
     }
     for (size_t i = 0; i < *array_size; ++i)
     {
@@ -42,10 +42,10 @@ int input(int *array, size_t *array_size)
         rc = scanf("%d", &array[i]);
         if (rc != 1)
         {
-            return IO_ERROR;
+            return 1;
         }
     }
-    return OK;
+    return 0;
 }
 
 /**
@@ -97,10 +97,10 @@ double n_root(int value, unsigned int n)
 //    unsigned int pos_n = pos_num(array, array_size);
 //    if (pos_n == 0)
 //    {
-//        return NO_POS_NUMS_ERROR;
+//        return 4;
 //    }
 //    *res = n_root(pos_composition(array, array_size), pos_n);
-//    return OK;
+//    return 0;
 //}
 
 /**
@@ -120,33 +120,33 @@ int pos_geometric_mean_one_cycle(const int *array, size_t array_size, double *re
     }
     if (pos_n == 0)
     {
-        return NO_POS_NUMS_ERROR;
+        return 4;
     }
     *res = n_root(pos_comp, pos_n);
-    return OK;
+    return 0;
 }
 
 int main(void)
 {
     int rc;
-    int array[MAX_SIZE];
+    int array[10];
     size_t size;
     double res;
     rc = input(array, &size);
     
-    if (rc == IO_ERROR)
+    if (rc == 1)
     {
         printf("PID %d: Ошибка: неправильный ввод.", getpid());
         return rc;
     }
     
-    if (rc == SIZE_ERROR)
+    if (rc == 2)
     {
         printf("PID %d: Ошибка: размер массива должен быть меньше.", getpid());
         return rc;
     }
     
-    if (rc == EMPTY_ARRAY_ERROR)
+    if (rc == 3)
     {
         printf("PID %d: Ошибка: пустой массив.", getpid());
         return rc;
@@ -154,12 +154,12 @@ int main(void)
 
     rc = pos_geometric_mean_one_cycle(array, size, &res);
 
-    if (rc == NO_POS_NUMS_ERROR)
+    if (rc == 4)
     {
         printf("PID %d: Ошибка: все числа отрицательные.", getpid());
-        return NO_POS_NUMS_ERROR;
+        return 4;
     }
 
     printf("PID %d: Среднее геометрическое положительных элементов: %lf\n", getpid(), res);
-    return OK;
+    return 0;
 }

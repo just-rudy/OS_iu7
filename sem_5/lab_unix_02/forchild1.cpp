@@ -1,7 +1,8 @@
 #include <iostream>
 #include <vector>
 #include <string>
-#include <unistd.h> // Для getpid
+#include <limits>   // для numeric_limits
+#include <unistd.h> // для getpid()
 
 using namespace std;
 
@@ -10,9 +11,6 @@ vector<vector<int>> grape(int m, int n, const vector<vector<int>> &A,
                           int p, const vector<vector<int>> &B)
 {
     vector<vector<int>> C(m, vector<int>(p, 0));
-
-    // if ((int)B.size() != n)
-        // cout << "Ошибка: неверные размеры матриц.\n";
 
     vector<int> pre_rows(m, 0);
     for (int i = 0; i < m; i++)
@@ -24,27 +22,22 @@ vector<vector<int>> grape(int m, int n, const vector<vector<int>> &A,
         for (int k = 0; k < n / 2; k++)
             pre_cols[j] += B[k * 2][j] * B[k * 2 + 1][j];
 
-    for (int i = 0; i < m; i++)
-        for (int j = 0; j < p; j++)
-        
+    for (int i = 0; i < m; i++) {
+        for (int j = 0; j < p; j++) {
             C[i][j] = -pre_rows[i] - pre_cols[j];
             for (int k = 0; k < n / 2; k++)
                 C[i][j] += (A[i][k * 2] + B[k * 2 + 1][j]) * (A[i][k * 2 + 1] + B[k * 2][j]);
         }
+    }
 
     // if n is odd, add an extra element
-    if (n % 2 != 0)
+    if (n % 2 != 0) {
         for (int i = 0; i < m; i++)
             for (int j = 0; j < p; j++)
                 C[i][j] += A[i][n - 1] * B[n - 1][j];
+    }
 
     return C;
-}
-
-
-void print_menu()
-{
-    cout << "Введите 1 для умножения матриц\n";
 }
 
 vector<vector<int>> input_matrix(int m, int n)
@@ -70,16 +63,37 @@ void print_result(int m, int p, const vector<vector<int>> &C)
     }
 }
 
-int run_all()
+int get_int_input() {
+    int value;
+    cin >> value;
+
+    if (cin.fail()) {
+        cout << "PID " << getpid() << ": Ошибка: введите целое число." << endl;
+        return -1;
+    }
+
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    return value;
+}
+
+int main()
 {
     int m, n, l, p;
 
-    cout << "PID " << getpid() << ": Введите размеры матриц (m, n, l, p): ";
-    cin >> m >> n >> l >> p;
+    cout << "PID " << getpid() << ": Введите m: ";
+    m = get_int_input();
+    if (m == -1) return 1;
 
-    if (n != l)
-    {
-        cout << "Ошибка: неверные размеры матриц.\n";
+    cout << "PID " << getpid() << ": Введите n: ";
+    n = get_int_input();
+    if (n == -1) return 1;
+
+    cout << "PID " << getpid() << ": Введите p: ";
+    p = get_int_input();
+    if (p == -1) return 1;
+
+    if (m < 1 || n < 1 || p < 1) {
+        cout << "PID " << getpid() << ": Ошибка: размер матрицы должен быть больше 0.\n";
         return 1;
     }
 
@@ -88,31 +102,5 @@ int run_all()
 
     vector<vector<int>> C = grape(m, n, A, p, B);
     print_result(m, p, C);
-    return 0;
-}
-
-int main()
-{
-    int command = 4;
-
-    while (command != 0)
-    {
-        if (command == 1)
-            run_all();
-        else if (command == 4)
-            print_menu();
-        else
-            cout << "PID " << getpid() << ": Ошибка: неверная команда\n";
-
-        cout << "PID " << getpid() << ": Введите команду: ";
-        if (!(cin >> command))
-        {
-            cin.clear();
-            string tmp;
-            getline(cin, tmp);
-            cout << "PID " << getpid() << ": Ошибка: неверный ввод\n";
-            command = 4;
-        }
-    }
     return 0;
 }
